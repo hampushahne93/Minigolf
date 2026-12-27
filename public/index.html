@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8"><title>Minigolf</title>
+<meta name="description" content="Minigolf i 3D med nio banor. Spela själv, mot datorn eller med polare via en länk.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d4a33">
+<link rel="icon" href="assets/ikon.svg"><link rel="preload" href="assets/familjen.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head>
+<body data-v="ladd">
+<canvas id="duk" aria-label="Minigolfbanan"></canvas><div id="dip"></div><div id="namn"></div>
+<div id="ladd"><h1>Minigolf</h1><div id="stapel"></div><p>Klipper gräset och hänger upp flaggorna…</p></div>
+<main data-in="menu" class="skylt" id="menu" hidden>
+  <h1>Minigolf</h1><p class="ingress">Nio banor i parken. Lägst antal slag vinner.</p>
+  <p id="inbjuden" class="ruta" hidden></p><p id="fel" class="ruta fel" role="alert" hidden></p>
+  <label for="mittnamn">Ditt namn</label><input id="mittnamn" maxlength="14" autocomplete="off" placeholder="Spelare">
+  <span class="etikett">Din boll</span><div id="farger"></div>
+  <div class="knappar"><button id="sjalv" class="stor">Spela själv</button><button id="dator" class="stor">Mot datorn</button></div>
+  <div id="botval" class="ruta" hidden><span class="etikett">Motståndare</span><div class="seg" id="antal"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div><span class="etikett">Hur bra är de?</span><div class="seg" id="niva"><button data-v="1">Lätt</button><button data-v="2">Normal</button><button data-v="3">Svår</button></div><button id="korbot" class="stor fylld">Kör</button></div>
+  <div id="online"><h2>Med polare</h2><button id="skapa" class="stor fylld">Skapa en runda</button><form id="gamed"><input id="kodfalt" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Kod" aria-label="Kod till rundan"><button>Gå med</button></form></div>
+  <p id="provtext" hidden>Det här är en provversion. Att spela med polare går när spelet ligger på en egen adress.</p>
+</main>
+<section data-in="lobby" class="skylt" id="lobby" hidden>
+  <h1>Kod <span id="kod"></span></h1><p class="ingress">Skicka länken till dem som ska vara med. Ni kan vara upp till åtta.</p><button id="kopiera" class="stor fylld">Kopiera länk</button><input id="lank" readonly hidden aria-label="Länk till rundan">
+  <ul id="lista"></ul><div id="vardrad"><button id="plusbot">Lägg till datorspelare</button><select id="botniva" aria-label="Hur bra datorspelaren är"><option value="1">Lätt</option><option value="2" selected>Normal</option><option value="3">Svår</option></select></div>
+  <button id="kor" class="stor fylld">Starta rundan</button><p id="vantastart">Väntar på att rundan ska startas…</p><button id="utlobby" class="lank">Tillbaka</button>
+</section>
+<div data-in="spel" id="hud" hidden>
+  <div id="vanster"><div id="bana" class="lapp"></div><div id="slag" class="lapp"></div><div id="tid" class="lapp" hidden></div><ul id="spelare"></ul></div>
+  <nav id="verktyg"><button id="bkort" title="Poängkort" aria-label="Poängkort"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 8h14M10 8v13M5 14.5h14"/></svg></button><button id="bover" title="Se hela banan" aria-label="Se hela banan"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="bchat" title="Skriv till de andra" aria-label="Skriv till de andra"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4.5V16H4z"/></svg></button><button id="bljud" title="Ljud" aria-label="Ljud"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="vag" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/><path class="av" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="bmeny" title="Avsluta" aria-label="Avsluta"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button></nav>
+  <div id="banner"><b></b><span></span></div><div id="sag" role="status"><b></b><span></span></div><p id="tips" hidden>Dra bakåt från bollen och släpp för att slå. Dra bredvid för att vrida kameran.</p><div id="kraft" hidden></div>
+  <div id="prat"></div><form id="skriv" hidden><input id="rad" maxlength="160" autocomplete="off" placeholder="Skriv något" aria-label="Meddelande"><button>Skicka</button></form>
+</div>
+<section id="kort" class="skylt" hidden><h2 id="korttitel"></h2><div class="rulla"><table id="tabell"></table></div><p id="korttext"></p><div class="knappar"><button id="nasta" class="stor fylld">Nästa bana</button><button id="igen" class="stor fylld">Spela igen</button><button id="lamna" class="stor">Till menyn</button><button id="stang" class="stor">Stäng</button></div></section>
+<section id="slut" class="skylt" hidden><h2>Lämna rundan?</h2><p>Dina slag sparas inte.</p><div class="knappar"><button id="ja" class="stor fylld">Lämna</button><button id="nej" class="stor">Fortsätt spela</button></div></section>
+<div id="vantar" hidden>Väcker servern, det kan ta en halv minut…</div>
+<script type="module" src="app.js"></script></body></html>

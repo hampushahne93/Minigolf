@@ -1,0 +1,14 @@
+import assert from 'assert'; import { spawn } from 'child_process'; import { WebSocket } from 'ws'; import { HOLES } from '../src/holes.js'; import { PARS } from '../src/room.js';
+assert.deepEqual(HOLES.map(h => h.par), PARS);
+const srv = spawn('node', ['server/index.js'], { env: { ...process.env, PORT: 3999 }, stdio: 'inherit' }); await new Promise(r => setTimeout(r, 600));
+const kund = () => new Promise(ok => { const ws = new WebSocket('ws://localhost:3999/ws'), k = { ws, log: [], st: null, send: m => ws.send(JSON.stringify(m)) }; ws.on('message', d => { const m = JSON.parse(d); k.log.push(m); if (m.t === 'state') k.st = m; if (m.t === 'joined') k.me = m; }); ws.on('open', () => ok(k)); }); const w = (ms = 80) => new Promise(r => setTimeout(r, ms));
+try {
+  const a = await kund(), b = await kund(); a.send({ t: 'create', name: 'A' }); await w(); b.send({ t: 'join', code: a.me.code, name: 'B', color: '#f4f1e8' }); await w(); assert.equal(a.st.pl.length, 2); assert.notEqual(a.st.pl[0].color, a.st.pl[1].color);
+  b.send({ t: 'start' }); await w(); assert.equal(a.st.phase, 'lobby'); a.send({ t: 'bot', lv: 3 }); await w(); a.send({ t: 'start' }); await w(); assert.equal(b.st.phase, 'play'); const bot = a.st.pl.find(p => p.bot);
+  for (let h = 0; h < 9; h++) { assert.equal(a.st.hole, h); a.send({ t: 'p', h, x: 1, y: 0, z: 2 }); a.send({ t: 'hit', h }); a.send({ t: 'hole', h }); a.send({ t: 'hit', as: bot.id, h }); a.send({ t: 'hole', as: bot.id, h }); b.send({ t: 'hit', as: bot.id, h }); b.send({ t: 'hit', h }); b.send({ t: 'pen', h, w: 'water' }); b.send({ t: 'hole', h }); await w(); assert.equal(a.st.phase, h < 8 ? 'result' : 'end'); if (h < 8) { b.send({ t: 'next' }); await w(40); assert.equal(a.st.phase, 'result'); a.send({ t: 'next' }); await w(); } }
+  assert(b.log.some(m => m.t === 'p' && m.x === 1)); const s = n => a.st.pl.find(p => p.name === n).sc; assert.deepEqual(s('A'), Array(9).fill(1)); assert.deepEqual(s('B'), Array(9).fill(3)); assert.deepEqual(s(bot.name), Array(9).fill(1));
+  // tappa kontakten och kom tillbaka
+  a.send({ t: 'start' }); await w(); a.send({ t: 'hit', h: 0 }); a.send({ t: 'p', h: 0, x: .5, y: 0, z: 1, r: 1 }); await w(); a.ws.close(); await w(); assert.equal(b.st.host, b.me.id); const c = await kund(); c.send({ t: 'join', code: a.me.code, token: a.me.token, name: 'A' }); await w(); assert.equal(c.me.id, a.me.id); assert.equal(c.log.find(m => m.t === 'back').pos.x, .5); assert.equal(c.st.pl.find(p => p.id === c.me.id).s, 1);
+  for (let i = 0; i < 9; i++) c.send({ t: 'hit', h: 0 }); c.send({ t: 'rest', h: 0 }); await w(); assert.equal(c.st.pl.find(p => p.id === c.me.id).sc[0], 10);
+  const d = await kund(); d.send({ t: 'join', code: 'XXXXX', name: 'D' }); await w(); assert.equal(d.log[0].code, 'noroom'); console.log('onlinespelet stämmer');
+} finally { srv.kill(); } process.exit(0);

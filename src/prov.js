@@ -1,0 +1,4 @@
+import * as THREE from 'three'; import { buildWorld, toWorld, SPOT } from './world.js'; import { man } from './kit.js'; import { track } from './physics.js'; import { HOLES } from './holes.js';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = .96; document.body.append(r.domElement);
+const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, .05, 600); await document.fonts.load('700 20px Familjen'); const w = await buildWorld(s, r); let done = 0; man.onLoad = () => done = 1;
+window.shot = (i, from, to, t = 1) => { w.setHole(i); toWorld(i, ...from, c.position); c.lookAt(toWorld(i, ...to)); w.update(t, c); r.render(s, c); return r.info.render.triangles; }; setTimeout(() => window.ready = 1, 6000);

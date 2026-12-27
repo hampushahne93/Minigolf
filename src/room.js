@@ -1,0 +1,46 @@
+// Ett spelrum. Körs på servern när man spelar online och direkt i webbläsaren när man spelar själv.
+export const COLORS = ['#f4f1e8', '#ff6a2b', '#ffd23a', '#e8407f', '#3d8bff', '#8a5cf0', '#27c2b0', '#e2352b'];
+export const MAXP = 8, MAXS = 10; const BOTN = ['Birger', 'Gunilla', 'Kjell', 'Siv', 'Roffe', 'Berit', 'Lasse'];
+export const PARS = [2, 2, 3, 3, 3, 3, 3, 3, 3];
+const id = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+export class Room {
+  constructor(code, empty) { this.code = code; this.empty = empty; this.pl = []; this.phase = 'lobby'; this.hole = 0; this.host = null; this.deadline = 0; this.round = 0; this.timers = {}; }
+  send(m, but) { const s = JSON.stringify(m); for (const p of this.pl) if (p.ws && p !== but) p.ws.send(s); }
+  pub() { return { t: 'state', code: this.code, phase: this.phase, hole: this.hole, round: this.round, host: this.host, now: Date.now(), deadline: this.deadline, pl: this.pl.map(p => ({ id: p.id, name: p.name, color: p.color, bot: p.bot || 0, on: !!(p.ws || p.bot), sc: p.sc, s: p.s, done: p.done, holed: p.holed })) }; }
+  sync() { this.send(this.pub()); }
+  after(k, ms, f) { clearTimeout(this.timers[k]); if (f) { this.timers[k] = setTimeout(f, ms); this.timers[k].unref?.(); } }
+  free(c) { return COLORS.includes(c) && !this.pl.some(p => p.color === c) ? c : COLORS.find(c => !this.pl.some(p => p.color === c)) || COLORS[0]; }
+  make(o) { return { id: id().slice(0, 6), token: id() + id(), sc: Array(9).fill(null), s: 0, done: false, holed: false, ...o }; }
+  join(ws, who) {
+    let p = who.token && this.pl.find(p => p.token === who.token && !p.bot); this.after('empty');
+    if (p) { if (p.ws && p.ws !== ws) { const o = p.ws; p.ws = null; o.room = null; o.close?.(); } p.name = who.name; }
+    else { if (this.pl.length >= MAXP) { const g = this.pl.findIndex(q => !q.ws); if (g < 0) return null; this.pl.splice(g, 1); } p = this.make({ name: who.name }); p.color = this.free(who.color); this.pl.push(p); if (this.phase === 'play') { p.late = this.hole; } }
+    p.ws = ws; ws.room = this; ws.player = p; if (!this.pl.some(q => q.id === this.host && q.ws)) this.host = p.id;
+    ws.send(JSON.stringify({ t: 'joined', id: p.id, token: p.token, code: this.code })); if (p.pos) ws.send(JSON.stringify({ t: 'back', pos: p.pos })); this.sync(); return p;
+  }
+  leave(p, gone) { p.ws = null; if (gone || this.phase === 'lobby') this.pl = this.pl.filter(q => q !== p); const l = this.pl.filter(q => q.ws); if (!l.length) { this.after('empty', gone ? 10 : 180000, () => { for (const k in this.timers) clearTimeout(this.timers[k]); this.empty?.(this); }); return; } if (this.host === p.id) this.host = l[0].id; this.check(); this.sync(); }
+  begin(h) { if (h === 0) for (const p of this.pl) p.sc = Array(9).fill(null); this.phase = 'play'; this.hole = h; this.round++; this.deadline = 0; this.after('dl'); this.after('nx'); for (const p of this.pl) { p.s = 0; p.done = p.holed = false; p.pos = null; } this.sync(); }
+  finish(p, holed) { if (p.done) return; p.done = true; p.holed = holed; p.sc[this.hole] = p.s = Math.min(MAXS, Math.max(1, p.s)); }
+  check() { if (this.phase !== 'play') return; const act = this.pl.filter(p => p.ws || p.bot); if (!act.length) return; if (act.every(p => p.done)) return this.result();
+    if (!this.deadline && act.length > 1 && act.filter(p => !p.bot).some(p => p.done) && act.some(p => !p.done)) { this.deadline = Date.now() + 90000; this.after('dl', 90000, () => { for (const p of this.pl) if (!p.done && (p.ws || p.bot)) { p.s = MAXS; this.finish(p, false); } this.result(); }); } }
+  result() { for (const p of this.pl) if (!p.done) { p.s = MAXS; this.finish(p, false); } this.after('dl'); this.phase = this.hole === 8 ? 'end' : 'result'; this.deadline = this.phase === 'result' ? Date.now() + 9000 : 0; if (this.phase === 'result') this.after('nx', 9000, () => this.begin(this.hole + 1)); this.sync(); }
+  handle(p, m) {
+    const host = p.id === this.host, who = m.as && host ? this.pl.find(q => q.id === m.as && q.bot) || p : p, num = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 60;
+    switch (m.t) {
+      case 'leave': return this.leave(p, true);
+      case 'start': if (host && (this.phase === 'lobby' || this.phase === 'end')) this.begin(0); return;
+      case 'next': if (host && this.phase === 'result') this.begin(this.hole + 1); return;
+      case 'bot': if (host && this.phase === 'lobby' && this.pl.length < MAXP) { const used = this.pl.map(q => q.name); const b = this.make({ name: BOTN.find(n => !used.includes(n)) || 'Bot', bot: [1, 2, 3].includes(m.lv) ? m.lv : 2 }); b.color = this.free(COLORS[1 + Math.floor(Math.random() * 7)]); this.pl.push(b); this.sync(); } return;
+      case 'unbot': if (host && this.phase === 'lobby') { this.pl = this.pl.filter(q => !(q.bot && q.id === m.id)); this.sync(); } return;
+      case 'color': if (this.phase === 'lobby' && COLORS.includes(m.c) && !this.pl.some(q => q !== p && q.color === m.c)) { p.color = m.c; this.sync(); } return;
+      case 'p': if (this.phase !== 'play' || m.h !== this.hole || ![m.x, m.y, m.z].every(num)) return; if (m.r && !m.as) p.pos = { h: m.h, x: m.x, z: m.z }; return this.send({ t: 'p', id: who.id, h: m.h, x: m.x, y: m.y, z: m.z, r: m.r ? 1 : 0 }, p);
+      case 'hit': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s }); return;
+      case 'pen': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s, w: m.w === 'water' ? 'water' : 'out' }); if (who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
+      case 'rest': if (this.phase === 'play' && m.h === this.hole && !who.done && who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
+      case 'hole': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; this.finish(who, true); this.check(); this.sync(); return;
+      case 'chat': { const s = String(m.s || '').replace(/\s+/g, ' ').trim().slice(0, 160); if (s) this.send({ t: 'chat', id: p.id, name: p.name, color: p.color, s }); return; }
+    }
+  }
+}
+// ställning räknat mot par, så att den som kom sent inte straffas
+export const total = p => p.sc.reduce((a, v, i) => v == null ? a : [a[0] + v, a[1] + v - PARS[i], a[2] + 1], [0, 0, 0]);
