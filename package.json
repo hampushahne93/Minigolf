@@ -7,7 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/banor.mjs && node test/online.mjs",
+    "test": "node test/banor.mjs && node test/krock.mjs && node test/online.mjs",
     "bundle": "node tools/bygg.mjs"
   },
   "dependencies": { "ws": "^8.18.0" },

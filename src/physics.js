@@ -78,6 +78,8 @@ export function step(T, b, t, ev) {
     if (d >= R || b.y - h > .5) continue; if (d < 1e-6) { dx = 0; dz = lz >= 0 ? 1 : -1; dd = R + m.hz - abs(lz); d = 1; } else dd = R - d; dx /= d; dz /= d; const nx = dx * ca + dz * sa, nz = -dx * sa + dz * ca; hit(nx, nz, dd, .55, q.vx + q.w * pz, -q.w * px); }
   const M = H.mill; if (M && abs(b.z - M.z) < R + .025) for (let i = 0; i < M.n; i++) { const a = M.sp * t + i * 2 * Math.PI / M.n; if (cos(a) <= 0) continue; const y = M.y - b.y; if (y / cos(a) > M.len + R) continue; const bx = tan(a) * y, dx = b.x - bx; if (abs(dx) < M.w / cos(a) + R) { const s = b.z < M.z ? -1 : 1; hit(0, s, R + .025 - abs(b.z - M.z), .5); b.vx += Math.max(-1, Math.min(1, M.sp * y)) * .3; break; } }
 }
+// krock mellan två lika tunga bollar: ändrar a och ger tillbaka knuffen som b ska få (eller null om de är på väg isär)
+export function clash(a, b, e = .95) { let nx = b.x - a.x, ny = b.y - a.y, nz = b.z - a.z; if (abs(ny) < R) ny = 0; const l = hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const v = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny + (a.vz - b.vz) * nz; if (v <= .02) return null; const j = (1 + e) / 2 * v; a.vx -= j * nx; a.vy -= j * ny; a.vz -= j * nz; a.x = b.x - nx * R * 2.002; a.z = b.z - nz * R * 2.002; if (ny) a.y = b.y - ny * R * 2.002; a.still = 0; return { x: j * nx, y: j * ny, z: j * nz, v }; }
 // räknar ut hela slaget direkt (datorspelarna och testerna)
 export function simulate(T, b0, ang, pow, t0) { const b = { ...b0, rail: null }; shoot(b, ang, pow); let t = t0, n = 0; while (!b.rest && n++ < 480 * 26) { step(T, b, t); t += DT; } b.sec = n * DT; return b; }
 // väg kvar till hålet: räknas ut en gång per bana som ett avståndsfält runt väggar, genom rör och maskhål
