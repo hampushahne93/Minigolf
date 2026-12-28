@@ -55,7 +55,7 @@ const MANE = [
   { name: 'Omloppsbanan', par: 3, cup: [0, 6.3], polys: [rect(-1.7, -.6, 1.7, 7, .5)], blocks: [{ p: box(-.62, 3.5, .62, 3.75), top: .1 }], posts: [[-1.02, 2.3, .23], [1.02, 4.9, .27]], zones: [{ t: 'brunn', c: [-1.02, 2.3, 1.25], k: 1.7 }, { t: 'brunn', c: [1.02, 4.9, 1.25], k: 1.7 }] },
   { name: 'Pressarna', par: 3, cup: [0, 7.3], polys: [rect(-.6, -.6, .6, 8)], movers: [1.9, 3.4, 4.9].map((z, i) => ({ door: 1, press: 1, x: 0, z, hx: .59, hz: .22, per: 3.6, ph: -i * 1.5, thr: -.1 })) },
   { name: 'Solpanelerna', par: 3, cup: [.4, 6.8], polys: [rect(-1.2, -.6, 1.2, 7.5, .05)], h: (x, z) => .13 * tri(x / .6) * tri((z - 1.2) / .6) * (z > 1.2 && z < 6 ? 1 : 0) },
-  { name: 'Raketen', par: 3, cup: [.1, 7.3], polys: [rect(-.6, -.6, .6, 1.75), rect(-1.4, 4.1, 1.7, 8, .3)], h: (x, z) => z < 2 ? 2.2 : 0, blocks: [{ p: [[-.6, .8], [-.15, 1.2], [-.15, 1.75], [-.6, 1.75]], top: .1 }, { p: [[.6, .8], [.6, 1.75], [.15, 1.75], [.15, 1.2]], top: .1 }], rails: [{ pts: helix(), hw: .14, z: 1.3, x: 0, loss: .45, kind: 'spiral' }], tall: [] },
+  { name: 'Raketen', par: 3, cup: [.1, 7.3], polys: [rect(-.6, -.6, .6, 1.75), rect(-1.4, 4.1, 1.7, 8, .3)], h: (x, z) => z < 2 ? 2.2 : 0, blocks: [{ p: [[-.6, .8], [-.15, 1.2], [-.15, 1.75], [-.6, 1.75]], top: .1 }, { p: [[.6, .8], [.6, 1.75], [.15, 1.75], [.15, 1.2]], top: .1 }], rails: [{ pts: helix(), hw: .14, z: 1.3, x: 0, loss: .45, min: 1.4, kind: 'spiral' }], tall: [] },
 ];
 MANE.forEach(H => H.g = MG);
 export const NEW = [...SKAR, ...FJALL, ...OKEN, ...MANE].map(H => ({ h: () => 0, ...H }));
