@@ -25,5 +25,10 @@ export function materials() {
   M.dark = std({ color: 0x0b0a09, roughness: 1 });
   M.sail = std({ color: 0xf2ead6, roughness: .95, side: THREE.DoubleSide });
   M.gravel = std({ map: tex('grus'), ...nm('grus', 1, 1.2), roughness: .95, color: new THREE.Color(1.6, 1.5, 1.35) });
+  for (const k of ['kaktus', 'blomma']) delete M[k];
+  M.granit = std({ map: tex('granit'), ...nm('granit', 1, 1), roughness: .9 }); M.sten1 = M.granit; M.gummi = std({ color: 0x17181a, roughness: .7 }); M.guld = std({ color: 0xe0a93a, metalness: 1, roughness: .28 });
+  M.sand = std({ map: tex('sten'), ...nm('sten', 1, 1.2), color: new THREE.Color(1.75, 1.35, .82), roughness: .95 }); M.saloon = std({ map: tex('panel'), ...nm('panel', 1), color: 0xa8683c, roughness: .9 }); M.dorr = std({ map: tex('panel'), ...nm('panel', 1), color: 0x2d6a80, roughness: .6 }); M.lera = std({ color: 0xb0603a, roughness: .85 });
+  M.plat = std({ map: tex('plat'), ...nm('plat', 1, .8), metalness: .55, roughness: .48 }); M.losSand = std({ map: tex('sand'), ...nm('sand', 1, 1.2), roughness: 1, color: new THREE.Color(1.15, 1.05, .9) }); M.sten3 = std({ map: tex('klippa'), ...nm('klippa', 1), roughness: .95 }); M.sten4 = std({ map: tex('mane'), ...nm('mane', 1), roughness: 1 });
+  M.is = new THREE.MeshPhysicalMaterial({ map: tex('is'), normalMap: tex('is_n', false), roughness: .12, clearcoat: 1, clearcoatRoughness: .05, color: new THREE.Color(1.1, 1.1, 1.12) }); M.plank = std({ map: tex('plank'), ...nm('plank', 1, 1), roughness: .85 });
   M.enamelRed = new THREE.MeshPhysicalMaterial({ color: 0xb3201a, roughness: .32, clearcoat: .8, clearcoatRoughness: .15 });
 }

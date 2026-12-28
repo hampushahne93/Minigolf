@@ -14,6 +14,7 @@ const pipe = (x, ex, ez, dx, dz) => { // mjuk kurva från slottsporten ner till 
   const a = [x, .6, 5.5], b = [x, .6, 6.1], c = [ex - dx * .9, .02, ez - dz * .9], d = [ex, 0, ez], o = [];
   for (let i = 0; i <= 30; i++) { const t = i / 30, u = 1 - t; o.push([0, 1, 2].map(k => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k])); } return o; };
 
+import { NEW } from './holes2.js';
 export const HOLES = [
   { name: 'Uppvärmningen', par: 2, cup: [0, 5.7], polys: [rect(-.7, -.6, .7, 6.5)], h: (x, z) => .15 * bump((z - 3) / 1) },
   { name: 'Kröken', par: 2, cup: [3.5, 4.86], polys: [[[-.7, -.6], [.7, -.6], [.7, 4], [4.2, 4], [4.2, 5.6], [.68, 5.6], [-.7, 4.2]]], h: () => 0, posts: [[1.9, 5.25, .13]], way: [[0, 4.7]] },
@@ -36,4 +37,5 @@ export const HOLES = [
     rails: [{ pts: pipe(0, 0, 7.05, 0, 1), hw: .11, z: 5.52, x: 0, loss: .3 }, { pts: pipe(-.45, -1.35, 7.05, -.2, 1), hw: .11, z: 5.52, x: -.45, loss: .3 }, { pts: pipe(.45, 1.35, 7.05, .2, 1), hw: .11, z: 5.52, x: .45, loss: .3 }],
     movers: [{ z: 8.2, x: .44, spin: 1.5, hx: .5, hz: .05 }], way: [[0, 5.5], [0, 7.1]] },
 ];
+HOLES.push(...NEW); export const ENVS = ['Parken', 'Skärgården', 'Fjället', 'Öknen', 'Månbasen'];
 HOLES.forEach((H, i) => { H.i = i; H.start = [0, 0]; });

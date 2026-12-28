@@ -1,6 +1,6 @@
 # Minigolf
 
-Minigolf i 3D med nio banor. Spela själv, mot datorn eller med upp till åtta polare via en länk.
+Minigolf i 3D med 45 banor i fem miljöer: Parken, Skärgården, Fjället, Öknen och Månbasen. Spela själv, mot datorn eller med upp till åtta polare via en länk.
 
 ## Köra på Render
 Web Service, Language **Node**, Build Command `npm install`, Start Command `npm start`. Inga miljövariabler behövs.
@@ -9,8 +9,9 @@ Web Service, Language **Node**, Build Command `npm install`, Start Command `npm 
 `npm install` och `npm start`, öppna sedan http://localhost:3000
 
 ## Ändra i spelet
-- Banorna: `src/holes.js` (par i `src/room.js` ska stämma överens)
-- Bollfysiken: `src/physics.js`, utseendet: `src/course.js` och `src/world.js`
+- Banorna: `src/holes.js` (Parken) och `src/holes2.js` (de fyra andra)
+- Bollfysiken: `src/physics.js`
+- Utseendet: `src/world.js` och `src/course.js` (Parken), `src/world2.js` (de andra miljöerna) och `src/deco.js` (hinder och hus)
 - Efter en ändring: `npm install --include=dev` och `npm run bundle`. Tester: `npm test`
 
 ## Tack till
