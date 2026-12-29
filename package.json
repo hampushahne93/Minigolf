@@ -4,12 +4,20 @@
   "description": "Minigolf i 3D – själv, mot datorn eller med polare online",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/banor.mjs && node test/krock.mjs && node test/online.mjs",
+    "test": "node test/banor.mjs && node test/krock.mjs && node test/online.mjs && node test/statistik.mjs",
     "bundle": "node tools/bygg.mjs"
   },
-  "dependencies": { "ws": "^8.18.0" },
-  "devDependencies": { "esbuild": "^0.25.0", "three": "^0.188.0" }
+  "dependencies": {
+    "pg": "^8.23.1",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "^0.188.0"
+  }
 }

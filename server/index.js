@@ -1,11 +1,20 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
-import { WebSocketServer } from 'ws'; import { Room } from '../src/room.js';
+import { WebSocketServer } from 'ws'; import { Room } from '../src/room.js'; import * as stat from './statistik.js';
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const cache = new Map();
 function load(f) { const st = fs.statSync(f); let c = cache.get(f); if (c && c.m === st.mtimeMs) return c; const raw = fs.readFileSync(f), ext = path.extname(f); c = { m: st.mtimeMs, raw, type: TYPE[ext] || 'application/octet-stream', tag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` }; if (['.html', '.js', '.css', '.svg', '.glb'].includes(ext)) c.gz = zlib.gzipSync(raw); cache.set(f, c); return c; }
+const json = (r, c, o) => { r.writeHead(c, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); r.end(JSON.stringify(o)); };
+// resultat från den som spelar själv (online räknar servern själv)
+const hits = new Map(); setInterval(() => hits.clear(), 60000).unref();
+function api(q, r, u) {
+  if (u === '/api/statistik' && q.method === 'GET') return stat.read().then(o => json(r, 200, o), e => { console.error('Statistik:', e.message); json(r, 503, { on: true, fel: true }); });
+  if (u !== '/api/resultat' || q.method !== 'POST') return json(r, 404, {}); const ip = String(q.headers['x-forwarded-for'] || q.socket.remoteAddress).split(',')[0], n = (hits.get(ip) || 0) + 1; hits.set(ip, n); if (n > 60) return json(r, 429, {});
+  let d = ''; q.on('data', c => { d += c; if (d.length > 500) q.destroy(); }); q.on('end', async () => { let m; try { m = JSON.parse(d); } catch { return json(r, 400, {}); } const I = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, namn = typeof m?.namn === 'string' ? m.namn.replace(/\s+/g, ' ').trim().slice(0, 14) : ''; if (!namn || !I(m.env, 0, 4)) return json(r, 400, {});
+    if (m.runda !== undefined) { if (!I(m.runda, 9, 90)) return json(r, 400, {}); await stat.round(namn, m.env, m.runda); return json(r, 200, {}); } if (!I(m.bana, 0, 8) || !I(m.slag, 1, 10)) return json(r, 400, {}); json(r, 200, { rekord: await stat.hole(namn, m.env, m.bana, m.slag) }); });
+}
 const server = http.createServer((q, r) => {
-  const u = new URL(q.url, 'http://x').pathname; if (u === '/health') return r.end('ok'); let f; try { f = path.normalize(path.join(PUB, decodeURIComponent(u === '/' ? '/index.html' : u))); } catch { r.writeHead(400); return r.end(); }
+  const u = new URL(q.url, 'http://x').pathname; if (u === '/health') return r.end('ok'); if (u.startsWith('/api/')) return api(q, r, u); let f; try { f = path.normalize(path.join(PUB, decodeURIComponent(u === '/' ? '/index.html' : u))); } catch { r.writeHead(400); return r.end(); }
   if (!f.startsWith(PUB + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return r.end('Sidan finns inte'); }
   const c = load(f), h = { 'content-type': c.type, etag: c.tag, 'cache-control': u.startsWith('/assets/') ? 'public, max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff', vary: 'accept-encoding' }; if (q.headers['if-none-match'] === c.tag) { r.writeHead(304, h); return r.end(); }
   const gz = c.gz && /gzip/.test(q.headers['accept-encoding'] || ''); if (gz) h['content-encoding'] = 'gzip'; const b = gz ? c.gz : c.raw; h['content-length'] = b.length; r.writeHead(200, h); r.end(q.method === 'HEAD' ? undefined : b);
@@ -18,7 +27,7 @@ wss.on('connection', ws => {
     if (Date.now() - t0 > 5000) { t0 = Date.now(); n = 0; } if (++n > 900) return ws.close(); let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; if (m.t === 'ping') return ws.send('{"t":"pong"}');
     if (m.t === 'create' || m.t === 'join') {
       if (ws.room) ws.room.handle(ws.player, { t: 'leave' }); const who = { name: String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Spelare', color: m.color, token: typeof m.token === 'string' ? m.token : null }; let room;
-      if (m.t === 'create') { if (rooms.size > 300) return err('Servern är full just nu. Försök igen om en stund.'); room = new Room(newCode(), r => rooms.delete(r.code)); rooms.set(room.code, room); }
+      if (m.t === 'create') { if (rooms.size > 300) return err('Servern är full just nu. Försök igen om en stund.'); room = new Room(newCode(), r => rooms.delete(r.code)); rooms.set(room.code, room); const R = room; R.onHole = async (p, env, h, s) => { const k = await stat.hole(p.name, env, h, s); if (k) R.send({ t: 'rekord', ...k }); }; R.onRound = (p, env, s) => stat.round(p.name, env, s); }
       else { room = rooms.get(String(m.code || '').toUpperCase().trim()); if (!room) return err('Den rundan finns inte längre. Be om en ny länk eller starta en egen.', 'noroom'); }
       if (!room.join(ws, who)) err('Rundan är full, det går att vara åtta.', 'full'); return;
     }

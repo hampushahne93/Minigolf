@@ -3,7 +3,10 @@
 Minigolf i 3D med 45 banor i fem miljöer: Parken, Skärgården, Fjället, Öknen och Månbasen. Spela själv, mot datorn eller med upp till åtta polare via en länk.
 
 ## Köra på Render
-Web Service, Language **Node**, Build Command `npm install`, Start Command `npm start`. Inga miljövariabler behövs.
+Web Service, Language **Node**, Build Command `npm install`, Start Command `npm start`. Spelet fungerar utan miljövariabler.
+
+### Rekord och statistik
+Lägg till `DATABASE_URL` under Environment med anslutningsadressen från Neon. Tabellerna skapas av sig själva. Saknas adressen fungerar spelet som vanligt, utan rekord.
 
 ## Köra på egen dator
 `npm install` och `npm start`, öppna sedan http://localhost:3000

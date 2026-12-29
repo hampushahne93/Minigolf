@@ -24,7 +24,7 @@ export class Room {
   finish(p, holed) { if (p.done) return; p.done = true; p.holed = holed; p.sc[this.hole] = p.s = Math.min(MAXS, Math.max(1, p.s)); }
   check() { if (this.phase !== 'play') return; const act = this.pl.filter(p => p.ws || p.bot); if (!act.length) return; if (act.every(p => p.done)) return this.result();
     if (!this.deadline && act.length > 1 && act.filter(p => !p.bot).some(p => p.done) && act.some(p => !p.done)) { this.deadline = Date.now() + 90000; this.after('dl', 90000, () => { for (const p of this.pl) if (!p.done && (p.ws || p.bot)) { p.s = MAXS; this.finish(p, false); } this.result(); }); } }
-  result() { for (const p of this.pl) if (!p.done) { p.s = MAXS; this.finish(p, false); } this.after('dl'); this.phase = this.hole === 8 ? 'end' : 'result'; this.deadline = this.phase === 'result' ? Date.now() + 9000 : 0; if (this.phase === 'result') this.after('nx', 9000, () => this.begin(this.hole + 1)); this.sync(); }
+  result() { for (const p of this.pl) if (!p.done) { p.s = MAXS; this.finish(p, false); } this.after('dl'); this.phase = this.hole === 8 ? 'end' : 'result'; if (this.phase === 'end') for (const p of this.pl) if (p.ws && p.sc.every(v => v != null)) this.onRound?.(p, this.env, p.sc.reduce((a, b) => a + b, 0)); this.deadline = this.phase === 'result' ? Date.now() + 9000 : 0; if (this.phase === 'result') this.after('nx', 9000, () => this.begin(this.hole + 1)); this.sync(); }
   handle(p, m) {
     const host = p.id === this.host, who = m.as && host ? this.pl.find(q => q.id === m.as && q.bot) || p : p, num = v => typeof v === 'number' && isFinite(v) && Math.abs(v) < 60;
     switch (m.t) {
@@ -42,7 +42,7 @@ export class Room {
       case 'hit': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s }); return;
       case 'pen': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s, w: m.w === 'water' ? 'water' : 'out' }); if (who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
       case 'rest': if (this.phase === 'play' && m.h === this.hole && !who.done && who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
-      case 'hole': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; this.finish(who, true); this.check(); this.sync(); return;
+      case 'hole': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; this.finish(who, true); if (!who.bot && !m.k) this.onHole?.(who, this.env, this.hole, who.s); this.check(); this.sync(); return;
       case 'chat': { const s = String(m.s || '').replace(/\s+/g, ' ').trim().slice(0, 160); if (s) this.send({ t: 'chat', id: p.id, name: p.name, color: p.color, s }); return; }
     }
   }
