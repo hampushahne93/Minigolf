@@ -1,7 +1,7 @@
 // Rekord och statistik i Neon (Postgres). Utan DATABASE_URL, eller om databasen strular, fungerar spelet som vanligt fast utan statistik.
 import pg from 'pg';
 const URL_ = (process.env.DATABASE_URL || '').trim().replace(/^psql\s+/, '').replace(/^['"]|['"]$/g, ''); let pool = null, ready = null, best = null, cache = null, cacheT = 0;
-export const on = () => !!pool;
+export const on = () => !!pool, db = () => pool;
 const key = n => n.toLowerCase();
 if (/^postgres(ql)?:\/\//.test(URL_)) { pool = new pg.Pool({ connectionString: URL_, max: 4, idleTimeoutMillis: 30000, connectionTimeoutMillis: 15000 }); pool.on('error', e => console.error('Statistik:', e.message)); start().catch(() => {}); } else if (URL_) console.error('Statistik: DATABASE_URL ska börja med postgresql://');
 function start() { return ready ||= (async () => {

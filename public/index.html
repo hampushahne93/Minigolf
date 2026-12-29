@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sv"><head><meta charset="utf-8"><title>Minigolf</title>
-<meta name="description" content="Minigolf i 3D med 45 banor i fem miljöer. Spela själv, mot datorn eller med polare via en länk.">
+<meta name="description" content="Minigolf i 3D med 45 banor i fem miljöer, och bygg egna. Spela själv, mot datorn eller med polare via en länk.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#1d4a33">
 <meta property="og:title" content="Häng med på minigolf"><meta property="og:description" content="45 banor i fem miljöer. Lägst antal slag vinner."><meta property="og:image" content="/assets/dela.jpg">
 <link rel="icon" href="assets/ikon.svg"><link rel="preload" href="assets/familjen.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head>
@@ -13,17 +13,31 @@
   <label for="mittnamn">Ditt namn</label><input id="mittnamn" maxlength="14" autocomplete="off" placeholder="Spelare">
   <span class="etikett">Din boll</span><div id="farger"></div>
   <div id="valj"><span class="etikett">Var vill du spela?</span><div id="miljo" class="miljo"></div></div>
-  <div class="knappar"><button id="sjalv" class="stor">Spela själv</button><button id="dator" class="stor">Mot datorn</button></div>
+  <div class="knappar"><button id="sjalv" class="stor">Spela själv</button><button id="dator" class="stor">Mot datorn</button><button id="bygga" class="stor">Bygg banor</button></div>
   <div id="botval" class="ruta" hidden><span class="etikett">Motståndare</span><div class="seg" id="antal"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div><span class="etikett">Hur bra är de?</span><div class="seg" id="niva"><button data-v="1">Lätt</button><button data-v="2">Normal</button><button data-v="3">Svår</button></div><button id="korbot" class="stor fylld">Kör</button></div>
   <div id="online"><h2>Med polare</h2><button id="skapa" class="stor fylld">Skapa en runda</button><form id="gamed"><input id="kodfalt" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="Kod" aria-label="Kod till rundan"><button>Gå med</button></form></div>
   <button id="rekord" class="stor" hidden>Rekord</button>
-  <p id="provtext" hidden>Det här är en provversion. Att spela med polare går när spelet ligger på en egen adress.</p>
+  <p id="provtext" hidden>Det här är en provversion. Spela med polare går bara på den riktiga sidan, och banorna du bygger här sparas bara i din webbläsare.</p>
 </main>
 <section data-in="lobby" class="skylt" id="lobby" hidden>
   <h1>Kod <span id="kod"></span></h1><p class="ingress">Skicka länken till dem som ska vara med. Ni kan vara upp till åtta.</p><button id="kopiera" class="stor fylld">Kopiera länk</button><input id="lank" readonly hidden aria-label="Länk till rundan">
   <ul id="lista"></ul><div id="miljo2" class="miljo"></div><div id="vardrad"><button id="plusbot">Lägg till datorspelare</button><select id="botniva" aria-label="Hur bra datorspelaren är"><option value="1">Lätt</option><option value="2" selected>Normal</option><option value="3">Svår</option></select></div>
   <button id="kor" class="stor fylld">Starta rundan</button><p id="vantastart">Väntar på att rundan ska startas…</p><button id="utlobby" class="lank">Tillbaka</button>
 </section>
+<section data-in="banor" class="skylt" id="banor" hidden>
+  <header><h2>Banbyggaren</h2><button id="banstang" class="lank">Till menyn</button></header>
+  <button id="nybana" class="stor fylld">Bygg en ny bana</button><div id="nyval" hidden></div>
+  <div class="seg" id="banflik"><button data-f="alla">Polarnas</button><button data-f="mina">Mina</button><button data-f="granska">Granska</button></div>
+  <p id="banfel" class="ruta fel" role="status" hidden></p>
+  <form id="kodrad" hidden><input id="kodin" autocomplete="off" placeholder="Klistra in en bankod" aria-label="Bankod"><button>Öppna</button></form>
+  <form id="granskrad" hidden><input id="gkod" type="password" autocomplete="off" placeholder="Granskningskod" aria-label="Granskningskod"><button>Öppna</button></form>
+  <button id="spelaalla" class="stor" hidden>Spela alla</button><ul id="banlista"></ul>
+</section>
+<div data-in="bygg" id="bygg" hidden><div id="byggyta"></div><svg id="byggsvg" aria-hidden="true"></svg>
+  <div id="byggtopp"><button id="bstang" title="Bygget sparas av sig självt">Stäng</button><span><button id="bangra" title="Ångra" aria-label="Ångra"><svg viewBox="0 0 24 24"><path d="M8 5L3.5 9.5 8 14M4 9.5h10a5.5 5.5 0 010 11h-3"/></svg></button><button id="bigen" title="Gör om" aria-label="Gör om"><svg viewBox="0 0 24 24"><path d="M16 5l4.5 4.5L16 14M20 9.5H10a5.5 5.5 0 000 11h3"/></svg></button><button id="bvinkla" title="Titta från sidan" aria-label="Titta från sidan" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button></span><button id="bprova" class="fylld">Provspela</button></div>
+  <p id="byggsag" role="status" hidden></p>
+  <aside id="byggpanel"><div class="seg" id="byggflik"><button data-t="form">Form</button><button data-t="hinder">Hinder</button><button data-t="banan">Miljö och namn</button></div><div id="byggin"></div></aside>
+</div>
 <div data-in="spel" id="hud" hidden>
   <div id="vanster"><div id="bana" class="lapp"></div><div id="slag" class="lapp"></div><div id="tid" class="lapp" hidden></div><ul id="spelare"></ul></div>
   <nav id="verktyg"><button id="bkort" title="Poängkort" aria-label="Poängkort"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM5 8h14M10 8v13M5 14.5h14"/></svg></button><button id="bover" title="Se hela banan" aria-label="Se hela banan"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="bchat" title="Skriv till de andra" aria-label="Skriv till de andra"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H11l-5 4.5V16H4z"/></svg></button><button id="bljud" title="Ljud" aria-label="Ljud"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z"/><path class="vag" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/><path class="av" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="bmeny" title="Avsluta" aria-label="Avsluta"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></button></nav>

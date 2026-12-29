@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node test/banor.mjs && node test/krock.mjs && node test/online.mjs && node test/statistik.mjs",
+    "test": "node test/banor.mjs && node test/krock.mjs && node test/online.mjs && node test/statistik.mjs && node test/bygge.mjs && node test/polarbanor.mjs",
     "bundle": "node tools/bygg.mjs"
   },
   "dependencies": {

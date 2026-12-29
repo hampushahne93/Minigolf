@@ -7,7 +7,7 @@ const { PI, sin, cos, hypot, min, max, floor, ceil, abs } = Math;
 export const BW = .1; const CELL = .07;
 const clip = (p, ax, v, s) => { const o = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], da = (a[ax] - v) * s, db = (b[ax] - v) * s; if (da >= 0) o.push(a); if ((da > 0 && db < 0) || (da < 0 && db > 0)) { const t = da / (da - db); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } return o; };
 const area = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
-function felt(H, T) { // själva mattan: fint rutnät som följer banans kant och höjd, med mörkare kanter (skuggan intill sargen)
+function felt(H0, T) { const H = H0.hm ? { ...H0, h: H0.hm } : H0; // själva mattan: fint rutnät som följer banans kant och höjd, med mörkare kanter (skuggan intill sargen)
   const P = [], N = [], C = [], U = [], c = new THREE.Color(), solid = T.walls;
   const put = (x, z, mx, mz) => { const X = x + (mx - x) * .002, Z = z + (mz - z) * .002, e = .006, h = H.h(X, Z), hx = (H.h(X + e, Z) - H.h(X - e, Z)) / (2 * e), hz = (H.h(X, Z + e) - H.h(X, Z - e)) / (2 * e), k = abs(hx) > 4 || abs(hz) > 4 ? 0 : 1, l = 1 / hypot(hx * k, 1, hz * k);
     P.push(x, h, z); N.push(-hx * k * l, l, -hz * k * l); U.push(x, z);
@@ -27,7 +27,7 @@ function feltMat(H, th) { const m = H.egen ? mattor(H, th) : th ? th.felt(H) : s
   const pre = m.onBeforeCompile; m.customProgramCacheKey = () => 'matta' + (m.userData.key || ''); m.onBeforeCompile = (s, r) => { pre.call(m, s, r); s.uniforms.cup = { value: c }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vL; uniform vec2 cup;').replace('#include <map_fragment>', `float cd=distance(vL,cup); if(cd<${CUP}) discard;\n#include <map_fragment>\n float st=smoothstep(.45,.55,fract(vL.y*.72)); diffuseColor.rgb*=mix(.93,1.05,st);${m.userData.frag || ''}`); }; return m; }
 // sarg/kant: profil som dras längs kanten. top = höjd över mattan
 const PROF = t => [[0, null], [0, t - .014], [.014, t], [BW - .014, t], [BW, t - .014], [BW, null]];
-function border(H, T, p, k) {
+function border(H0, T, p, k) { const H = H0.hm ? { ...H0, h: H0.hm } : H0;
   const P = [], N = [], U = [], n = p.length, ccw = area(p) > 0 ? 1 : -1; const out = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = hypot(dx, dz) || 1; return [dz / l * ccw, -dx / l * ccw]; };
   const nor = p.map((a, i) => out(a, p[(i + 1) % n])); const mit = p.map((a, i) => { const u = nor[(i - 1 + n) % n], v = nor[i], x = u[0] + v[0], z = u[1] + v[1], q = 2 / max(.35, x * x + z * z); return [x * q / 1, z * q / 1].map(v => v); });
   let run = 0, sk = 0; const tri = (a, b, c, na, nb, nc, ua, ub, uc) => { P.push(...a, ...b, ...c); N.push(...na, ...nb, ...nc); U.push(...ua, ...ub, ...uc); };
