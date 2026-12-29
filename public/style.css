@@ -60,3 +60,4 @@ body:not([data-v=spel]) #namn{display:none}.bjuden #sjalv,.bjuden #dator,.bjuden
 @media(max-width:420px){#menu>.knappar{gap:6px}#menu>.knappar .stor{padding:0 2px;font-size:16px}}
 #banflik button{flex:1 1 auto;padding:0 6px}
 #banlista .rek{display:block}#banlista .rek b{display:inline;font-size:inherit}
+#rekrundor.hemma{list-style:none;padding:0;max-height:300px;overflow:auto}#rekrundor.hemma span{font-weight:700}
