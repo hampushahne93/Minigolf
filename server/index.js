@@ -1,5 +1,5 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { fileURLToPath } from 'url';
-import { WebSocketServer } from 'ws'; import { Room } from '../src/room.js'; import * as stat from './statistik.js'; import * as bank from './banor.js';
+import { WebSocketServer } from 'ws'; import { Room } from '../src/room.js'; import * as stat from './statistik.js'; import * as bank from './banor.js'; import { märke } from '../src/egen.js';
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '../public');
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const cache = new Map();
@@ -28,7 +28,7 @@ wss.on('connection', ws => {
     if (Date.now() - t0 > 5000) { t0 = Date.now(); n = 0; } if (++n > 900) return ws.close(); let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; if (m.t === 'ping') return ws.send('{"t":"pong"}');
     if (m.t === 'create' || m.t === 'join') {
       if (ws.room) ws.room.handle(ws.player, { t: 'leave' }); const who = { name: String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Spelare', color: m.color, token: typeof m.token === 'string' ? m.token : null }; let room;
-      if (m.t === 'create') { if (rooms.size > 300) return err('Servern är full just nu. Försök igen om en stund.'); room = new Room(newCode(), r => rooms.delete(r.code)); rooms.set(room.code, room); const R = room; R.hämta = bank.runda; R.onHole = (p, env, h, s) => stat.hole(p.name, env, h, s); R.onRound = async (p, env, s) => { const k = await stat.round(p.name, env, s); if (k) R.send({ t: 'rekord', ...k }); }; }
+      if (m.t === 'create') { if (rooms.size > 300) return err('Servern är full just nu. Försök igen om en stund.'); room = new Room(newCode(), r => rooms.delete(r.code)); rooms.set(room.code, room); const R = room; R.hämta = bank.runda; R.onHemma = async (p, d, s) => { const k = await bank.resultat(p.name, märke(d), s); if (k) R.send({ t: 'rekord', ...k }); }; R.onHole = (p, env, h, s) => stat.hole(p.name, env, h, s); R.onRound = async (p, env, s) => { const k = await stat.round(p.name, env, s); if (k) R.send({ t: 'rekord', ...k }); }; }
       else { room = rooms.get(String(m.code || '').toUpperCase().trim()); if (!room) return err('Den rundan finns inte längre. Be om en ny länk eller starta en egen.', 'noroom'); }
       if (!room.join(ws, who)) err('Rundan är full, det går att vara åtta.', 'full'); return;
     }

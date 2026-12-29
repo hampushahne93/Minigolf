@@ -103,6 +103,8 @@ export function fel(d) {
   if (!f.length) { const H = bygg(d), i = [[0, 0, .06, 'starten'], [...H.cup, CUP + .01, 'hålet']]; for (const [x, z, r, v] of i) if ((H.blocks || []).some(q => inuti(q.p, x, z) || kantAvst(q.p, x, z) < r) || (H.posts || []).some(p => hypot(p[0] - x, p[1] - z) < p[2] + r) || H.zones.some(q => ['vatten', 'port', 'hopp'].includes(q.t) && (q.c ? hypot(q.c[0] - x, q.c[1] - z) < q.c[2] + r : abs(LOK(q.q, x, z)[0]) < q.q.hx + r && abs(LOK(q.q, x, z)[1]) < q.q.hz + r))) f.push(`Något står i vägen för ${v}. Flytta det en bit.`); }
   return f;
 }
+// banans märke: samma form ger samma märke, oavsett namn och par. Rekorden hör till märket.
+export const märke = d => { const s = JSON.stringify({ ...rensa(d), n: '', av: '', par: 0 }); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0'); };
 // bankoden: hela banan som text
 export const kod = d => { const b = new TextEncoder().encode(JSON.stringify(rensa(d))); let s = ''; for (const c of b) s += String.fromCharCode(c); return 'MG1.' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 export const avkoda = t => { try { const m = String(t).replace(/\s+/g, '').match(/MG1\.([A-Za-z0-9_-]{20,20000})/); if (!m) return null; const s = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); return rensa(JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0))))); } catch { return null; } };

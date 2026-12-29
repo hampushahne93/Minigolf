@@ -44,7 +44,7 @@ export class Room {
       case 'hit': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s }); return;
       case 'pen': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; who.s = Math.min(MAXS, who.s + 1); this.send({ t: 's', id: who.id, s: who.s, w: m.w === 'water' ? 'water' : 'out' }); if (who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
       case 'rest': if (this.phase === 'play' && m.h === this.hole && !who.done && who.s >= MAXS) { this.finish(who, false); this.check(); this.sync(); } return;
-      case 'hole': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; this.finish(who, true); if (!who.bot && !m.k && this.env < 5) this.onHole?.(who, this.env, this.hole, who.s); this.check(); this.sync(); return;
+      case 'hole': if (this.phase !== 'play' || m.h !== this.hole || who.done) return; this.finish(who, true); if (!who.bot && !m.k) this.env < 5 ? this.onHole?.(who, this.env, this.hole, who.s) : this.onHemma?.(who, this.banor[this.hole], who.s); this.check(); this.sync(); return;
       case 'chat': { const s = String(m.s || '').replace(/\s+/g, ' ').trim().slice(0, 160); if (s) this.send({ t: 'chat', id: p.id, name: p.name, color: p.color, s }); return; }
     }
   }

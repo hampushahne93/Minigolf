@@ -10,7 +10,7 @@ function start() { return ready ||= (async () => {
   await pool.query(`CREATE INDEX IF NOT EXISTS resultat_bana ON resultat (env, bana, slag, id)`); await pool.query(`CREATE INDEX IF NOT EXISTS rundor_env ON rundor (env, slag, id)`);
   await records(); console.log('Statistik: databasen är igång'); })().catch(e => { ready = null; console.error('Statistik:', e.message); throw e; }); }
 async function records() { const r = await pool.query(`SELECT DISTINCT ON (env) env, slag FROM rundor ORDER BY env, slag, id`); best = {}; for (const x of r.rows) best[x.env] = x.slag; }
-const okName = n => typeof n === 'string' && n.trim().length > 0 && key(n.trim()) !== 'spelare';
+export const okName = n => typeof n === 'string' && n.trim().length > 0 && key(n.trim()) !== 'spelare';
 const fel = e => { console.error('Statistik:', e.message); best = null; ready = null; return null; };
 // varje hål sparas för hål-i-ett-räkningen
 export async function hole(namn, env, bana, slag) { if (!pool || !okName(namn)) return; try { await start(); namn = namn.trim(); await pool.query('INSERT INTO resultat (namn, nyckel, env, bana, slag) VALUES ($1,$2,$3,$4,$5)', [namn, key(namn), env, bana, slag]); cache = null; } catch (e) { fel(e); } }
