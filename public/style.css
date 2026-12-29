@@ -61,3 +61,4 @@ body:not([data-v=spel]) #namn{display:none}.bjuden #sjalv,.bjuden #dator,.bjuden
 #banflik button{flex:1 1 auto;padding:0 6px}
 #banlista .rek{display:block}#banlista .rek b{display:inline;font-size:inherit}
 #rekrundor.hemma{list-style:none;padding:0;max-height:300px;overflow:auto}#rekrundor.hemma span{font-weight:700}
+.miljo i .karta{position:absolute;inset:0;width:100%;height:100%;background:#0f241966;padding:7px 8px 26px;border-radius:0;pointer-events:none}.miljo i .karta .matta{stroke:#f3efe2;stroke-width:.1}.miljo i[style] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

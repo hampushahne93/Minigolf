@@ -5,11 +5,11 @@ import { HOLES, ENVS } from './holes.js';
 export const PARS = HOLES.map(h => h.par);
 const id = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
 export class Room {
-  constructor(code, empty) { this.code = code; this.empty = empty; this.pl = []; this.phase = 'lobby'; this.hole = 0; this.env = 0; this.host = null; this.deadline = 0; this.round = 0; this.timers = {}; this.banor = []; this.bv = 0; }
+  constructor(code, empty) { this.code = code; this.empty = empty; this.pl = []; this.phase = 'lobby'; this.hole = 0; this.env = 0; this.host = null; this.deadline = 0; this.round = 0; this.timers = {}; this.banor = []; this.bv = 0; this.en = ''; }
   get n() { return this.env === 5 ? this.banor.length : 9; }
   setBanor(L) { this.banor = L; this.bv++; this.send(this.bpub()); } bpub() { return { t: 'banor', L: this.banor }; }
   send(m, but) { const s = JSON.stringify(m); for (const p of this.pl) if (p.ws && p !== but) p.ws.send(s); }
-  pub() { return { t: 'state', code: this.code, phase: this.phase, env: this.env, n: this.n, hole: this.hole, round: this.round, host: this.host, now: Date.now(), deadline: this.deadline, pl: this.pl.map(p => ({ id: p.id, name: p.name, color: p.color, bot: p.bot || 0, on: !!(p.ws || p.bot), sc: p.sc, s: p.s, done: p.done, holed: p.holed })) }; }
+  pub() { return { t: 'state', code: this.code, phase: this.phase, env: this.env, b: this.env === 5 ? this.en : '', n: this.n, hole: this.hole, round: this.round, host: this.host, now: Date.now(), deadline: this.deadline, pl: this.pl.map(p => ({ id: p.id, name: p.name, color: p.color, bot: p.bot || 0, on: !!(p.ws || p.bot), sc: p.sc, s: p.s, done: p.done, holed: p.holed })) }; }
   sync() { this.send(this.pub()); }
   after(k, ms, f) { clearTimeout(this.timers[k]); if (f) { this.timers[k] = setTimeout(f, ms); this.timers[k].unref?.(); } }
   free(c) { return COLORS.includes(c) && !this.pl.some(p => p.color === c) ? c : COLORS.find(c => !this.pl.some(p => p.color === c)) || COLORS[0]; }
@@ -32,7 +32,7 @@ export class Room {
     switch (m.t) {
       case 'leave': return this.leave(p, true);
       case 'start': if (host && this.n && (this.phase === 'lobby' || this.phase === 'end')) this.begin(0); return;
-      case 'env': if (host && (this.phase === 'lobby' || this.phase === 'end') && Number.isInteger(m.e) && m.e >= 0 && m.e <= ENVS.length) { this.env = m.e; if (this.phase === 'end') this.phase = 'lobby'; if (m.e < 5) return this.sync(); this.setBanor([]); this.sync(); Promise.resolve(this.hämta?.() || []).then(L => { if (this.env === 5 && this.phase === 'lobby') { this.setBanor(L); this.sync(); } }, () => {}); } return;
+      case 'env': if (host && (this.phase === 'lobby' || this.phase === 'end') && Number.isInteger(m.e) && m.e >= 0 && m.e <= ENVS.length) { this.env = m.e; if (this.phase === 'end') this.phase = 'lobby'; if (m.e < 5) return this.sync(); { const en = this.en = typeof m.b === 'string' && /^[0-9a-f]{16}$/.test(m.b) ? m.b : ''; this.setBanor([]); this.sync(); Promise.resolve(this.hämta?.(en) || []).then(L => { if (this.env === 5 && this.en === en && this.phase === 'lobby') { this.setBanor(L); this.sync(); } }, () => {}); } } return;
       case 'lobby': if (host && this.phase === 'end') { this.phase = 'lobby'; this.pl = this.pl.filter(q => q.ws || q.bot); this.sync(); } return;
       case 'next': if (host && this.phase === 'result') this.begin(this.hole + 1); return;
       case 'bot': if (host && this.phase === 'lobby' && this.pl.length < MAXP) { const used = this.pl.map(q => q.name); const b = this.make({ name: BOTN.find(n => !used.includes(n)) || 'Bot', bot: [1, 2, 3].includes(m.lv) ? m.lv : 2 }); b.color = this.free(COLORS[1 + Math.floor(Math.random() * 7)]); this.pl.push(b); this.sync(); } return;
