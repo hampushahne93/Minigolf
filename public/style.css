@@ -58,3 +58,4 @@ body:not([data-v=spel]) #namn{display:none}.bjuden #sjalv,.bjuden #dator,.bjuden
 #rekspelare thead th:nth-child(n+2){width:22%;white-space:nowrap}
 
 @media(max-width:420px){#menu>.knappar{gap:6px}#menu>.knappar .stor{padding:0 2px;font-size:16px}}
+#banflik button{flex:1 1 auto;padding:0 6px}

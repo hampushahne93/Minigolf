@@ -8,7 +8,7 @@ Web Service, Language **Node**, Build Command `npm install`, Start Command `npm 
 ### Rekord och statistik
 Lägg till `DATABASE_URL` under Environment med anslutningsadressen från Neon. Tabellerna skapas av sig själva. Saknas adressen fungerar spelet som vanligt, utan rekord.
 
-### Polarnas banor
+### Hemmabyggen
 Banor som skickas in från banbyggaren sparas i samma databas och syns först när de är godkända. Lägg till `GRANSKA_KOD` under Environment med ett eget lösenord. Skriv samma lösenord under Bygg banor, Granska i spelet för att godkänna eller neka. Utan `GRANSKA_KOD` går det inte att godkänna något.
 
 ## Köra på egen dator

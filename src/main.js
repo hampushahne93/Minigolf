@@ -8,7 +8,7 @@ const rend = new THREE.WebGLRenderer({ canvas: $('#duk'), antialias: true, power
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .04, 950); let q0 = Q.has('q') ? +Q.get('q') : mob ? 1 : 0, W;
 const QL = [[2, 1], [1.5, .7], [1.1, .4], [.8, .15]]; const size = () => { const w = innerWidth, h = innerHeight; rend.setPixelRatio(min(devicePixelRatio || 1, QL[q0][0])); rend.setSize(w, h, false); cam.aspect = w / h; cam.fov = w < h ? 64 : 50; cam.updateProjectionMatrix(); B?.om(); }; addEventListener('resize', size);
 // ---- läge
-let B = null, retur = null, provar = null; const ENV6 = [...ENVS, 'Polarnas banor'], nyckel = m => m.env < 5 ? m.env : 10 + (HOLES[45 + m.hole]?.e || 0);
+let B = null, retur = null, provar = null; const ENV6 = [...ENVS, 'Hemmabyggen'], nyckel = m => m.env < 5 ? m.env : 10 + (HOLES[45 + m.hole]?.e || 0);
 let st = null, me = null, conn = null, view = 'menu', round = -1, balls = new Map(), yaw = 0, pitch = .42, dist = 2.4, yawTo = null, tgt = new THREE.Vector3(), fly = 0, aim = null, over = false, shotAt = 0, spect = 0, clk0 = Date.now() - performance.now(), code = null, retry = 0, wantLeave = false, charge = 0;
 const keys = {}, clock = () => ((clk0 + performance.now()) / 1000) % 86400, mine = () => st?.pl.find(p => p.id === me), local = () => conn?.local, gh = () => st.env * 9 + st.hole, T = () => track(gh()), send = m => conn?.send(m);
 // ---- bollar
