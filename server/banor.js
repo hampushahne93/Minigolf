@@ -1,11 +1,11 @@
 // Banor som polarna har byggt. De hamnar i Neon och syns för alla först när de har godkänts.
 // GRANSKA_KOD är lösenordet för att godkänna. Utan den kan ingen godkänna något.
-import crypto from 'crypto'; import { db } from './statistik.js'; import { rensa, fel } from '../src/egen.js'; import { plocka } from '../src/room.js';
+import crypto from 'crypto'; import { db } from './statistik.js'; import { rensa, fel } from '../src/egen.js'; import { plocka } from '../src/room.js'; import { medPolare } from '../src/polare.js';
 const KOD = (process.env.GRANSKA_KOD || '').trim(), VÄNTAR = 200; let ready = null, cache = null, cacheT = 0;
 const start = () => ready ||= db().query(`CREATE TABLE IF NOT EXISTS banor (id bigserial PRIMARY KEY, status text NOT NULL DEFAULT 'ny', sig text NOT NULL UNIQUE, bana jsonb NOT NULL, tid timestamptz NOT NULL DEFAULT now())`).catch(e => { ready = null; throw e; });
 const rad = r => { const d = rensa(r.bana); return d && { id: +r.id, d, status: r.status, tid: r.tid }; };
 async function lista() { if (!db()) return []; if (cache && Date.now() - cacheT < 15000) return cache; await start(); const r = await db().query(`SELECT id, bana, status, tid FROM banor WHERE status = 'ok' ORDER BY id DESC LIMIT 200`); cache = r.rows.map(rad).filter(Boolean); cacheT = Date.now(); return cache; }
-export const runda = async () => plocka((await lista().catch(() => [])).map(b => b.d));
+export const runda = async () => plocka(medPolare(await lista().catch(() => [])).map(b => b.d));
 const lika = (a, b) => { const h = s => crypto.createHash('sha256').update(String(s)).digest(); return crypto.timingSafeEqual(h(a), h(b)); };
 const antal = new Map(); setInterval(() => antal.clear(), 600000).unref(); const spärr = (k, max) => { const n = (antal.get(k) || 0) + 1; antal.set(k, n); return n > max; };
 const läs = (q, max) => new Promise((ok, no) => { let d = Buffer.alloc(0); q.on('data', c => { d = Buffer.concat([d, c]); if (d.length > max) { no(Object.assign(new Error('stor'), { kod: 413 })); q.removeAllListeners('data'); q.resume(); } }); q.on('end', () => { try { ok(JSON.parse(d.toString('utf8'))); } catch { no(Object.assign(new Error('trasig'), { kod: 400 })); } }); q.on('error', no); });
